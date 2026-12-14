@@ -85,10 +85,11 @@ static const char* parse_recovery_reason(enum stmfd_rcvry_reason phase_id)
                                     "BL2 - Firmware Assertion",
                                     "BL2 - Image Execute",
                                     "Main FW",
-				    "Minimal Mode"};
+				    "Minimal Mode",
+                                    "BL2 - TS1800 HT Authentication Failure"};
     uint8_t reason_idx = 0;
 
-    if ((phase_id >= STMFD_RCVRY_BL1_STRAP) && (phase_id <= STMFD_RCVRY_MINIMAL_MODE))
+    if ((phase_id >= STMFD_RCVRY_BL1_STRAP) && (phase_id <= STMFD_RCVRY_BL2_TS1800_HT_FAIL))
     {
         reason_idx = phase_id;
     }
