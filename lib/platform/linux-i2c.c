@@ -51,6 +51,8 @@ struct switchtec_i2c {
 	int fd;
 	int i2c_addr;
 	uint8_t tag;
+	size_t max_write;
+	bool write_with_status;
 };
 
 #define CMD_GET_CAP  0xE0
@@ -257,6 +259,16 @@ i2c_ioctl_fail:
  * write the GAS with dword.
  */
 #define I2C_MAX_WRITE 24
+
+/*
+ * PCI100x main firmware accepts GAS write frames of up to 128 bytes, but an
+ * MCP2221 USB-I2C bridge fails (EIO) any write longer than one 60-byte HID
+ * report. 52 data bytes make a 60-byte frame (command, byte count, tag,
+ * offset, data and PEC) and keep dword alignment. If a large frame is
+ * rejected, the driver falls back to I2C_MAX_WRITE for the rest of the session.
+ */
+#define I2C_MAX_WRITE_LARGE 52
+
 /*
  * One I2C transaction can read a maximum of 27 bytes, but it is better to
  * read GAS with dword.
@@ -284,7 +296,7 @@ static uint8_t i2c_gas_data_write(struct switchtec_dev *dev, void __gas *dest,
 	} __attribute__((packed)) *i2c_data;
 
 	uint32_t gas_addr = (uint32_t)(dest - (void __gas *)dev->gas_map);
-	assert(n <= I2C_MAX_WRITE);
+	assert(n <= I2C_MAX_WRITE_LARGE);
 
 	/* PEC is the last byte */
 	i2c_data = malloc(sizeof(*i2c_data) + n + PEC_BYTE_COUNT);
@@ -415,14 +427,120 @@ static void i2c_gas_write_no_retry(struct switchtec_dev *dev, void __gas *dest,
 	raise(SIGBUS);
 }
 
+static int i2c_gas_write_large(struct switchtec_dev *dev, void __gas *dest,
+			       const void *src, size_t n)
+{
+	struct switchtec_i2c *idev = to_switchtec_i2c(dev);
+	uint8_t tag;
+	uint8_t status;
+
+	/* Single attempt: a rejected large frame is handled by the caller */
+	tag = get_tag(idev);
+	if (i2c_gas_data_write(dev, dest, src, n, tag))
+		return -1;
+
+	status = i2c_gas_write_status_get(dev, tag);
+	if (status == 0 || status == GAS_TWI_MRPC_ERR)
+		return 0;
+
+	return -1;
+}
+
+/*
+ * Write the GAS and read back its status in one write-then-read transfer
+ * (CMD_GAS_WRITE_WITH_STATUS), instead of a write followed by a separate
+ * CMD_GET_WRITE_STATUS transfer. The write part carries no PEC; the reply is
+ * byte count, status and PEC. Single attempt: the caller handles a failure.
+ */
+static int i2c_gas_write_with_status(struct switchtec_dev *dev,
+				     void __gas *dest, const void *src,
+				     size_t n)
+{
+	int ret;
+	struct switchtec_i2c *idev = to_switchtec_i2c(dev);
+	struct i2c_msg msgs[2];
+	struct i2c_rdwr_ioctl_data rwdata = {
+		.msgs = msgs,
+		.nmsgs = 2,
+	};
+
+	struct {
+		uint8_t command_code;
+		uint8_t byte_count;
+		uint8_t tag;
+		uint32_t offset;
+		uint8_t data[];
+	} __attribute__((packed)) *i2c_data;
+
+	uint32_t gas_addr = (uint32_t)(dest - (void __gas *)dev->gas_map);
+	uint8_t rx_buf[3];
+	uint8_t msg_0_pec, pec;
+
+	assert(n <= I2C_MAX_WRITE_LARGE);
+
+	i2c_data = malloc(sizeof(*i2c_data) + n);
+	if (!i2c_data)
+		return -1;
+
+	i2c_data->command_code = CMD_GAS_WRITE_WITH_STATUS;
+	i2c_data->byte_count = (sizeof(i2c_data->tag)
+				+ sizeof(i2c_data->offset)
+				+ n);
+	i2c_data->tag = get_tag(idev);
+	i2c_data->offset = htobe32(gas_addr);
+	memcpy(&i2c_data->data, src, n);
+
+	msgs[0].addr = msgs[1].addr = idev->i2c_addr;
+	msgs[0].flags = 0;
+	msgs[0].len = sizeof(*i2c_data) + n;
+	msgs[0].buf = (uint8_t *)i2c_data;
+
+	msgs[1].flags = I2C_M_RD;
+	msgs[1].len = sizeof(rx_buf);
+	msgs[1].buf = rx_buf;
+
+	ret = ioctl(idev->fd, I2C_RDWR, &rwdata);
+	if (ret < 0) {
+		free(i2c_data);
+		return -1;
+	}
+
+	msg_0_pec = i2c_msg_pec(&msgs[0], msgs[0].len, 0, true);
+	pec = i2c_msg_pec(&msgs[1], msgs[1].len - PEC_BYTE_COUNT, msg_0_pec,
+			  false);
+	free(i2c_data);
+
+	if (rx_buf[0] == 1 && rx_buf[2] == pec &&
+	    (rx_buf[1] == 0 || rx_buf[1] == GAS_TWI_MRPC_ERR))
+		return 0;
+
+	return -1;
+}
+
 static void i2c_memcpy_to_gas(struct switchtec_dev *dev, void __gas *dest,
 			      const void *src, size_t n)
 {
+	struct switchtec_i2c *idev = to_switchtec_i2c(dev);
 	size_t cnt;
 
 	while (n) {
-		cnt = n > I2C_MAX_WRITE ? I2C_MAX_WRITE : n;
-		i2c_gas_write(dev, dest, src, cnt);
+		cnt = n > idev->max_write ? idev->max_write : n;
+		if (cnt > I2C_MAX_WRITE) {
+			if (idev->write_with_status) {
+				if (i2c_gas_write_with_status(dev, dest, src,
+							      cnt)) {
+					/* Not accepted: use a separate status read */
+					idev->write_with_status = false;
+					continue;
+				}
+			} else if (i2c_gas_write_large(dev, dest, src, cnt)) {
+				/* Not accepted: resend this data in small frames */
+				idev->max_write = I2C_MAX_WRITE;
+				continue;
+			}
+		} else {
+			i2c_gas_write(dev, dest, src, cnt);
+		}
 
 		dest += cnt;
 		src += cnt;
@@ -651,6 +769,9 @@ struct switchtec_dev *switchtec_open_i2c(const char *path, int i2c_addr)
 	idev = malloc(sizeof(*idev));
 	if (!idev)
 		return NULL;
+
+	idev->max_write = I2C_MAX_WRITE_LARGE;
+	idev->write_with_status = true;
 
 	idev->fd = open(path, O_RDWR | O_CLOEXEC);
 	if (idev->fd < 0)

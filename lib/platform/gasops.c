@@ -26,6 +26,7 @@
 #include "switchtec/gas.h"
 #include "../switchtec_priv.h"
 #include "switchtec/utils.h"
+#include "switchtec/endian.h"
 
 #include <errno.h>
 #include <stddef.h>
@@ -117,6 +118,7 @@ int gasop_cmd(struct switchtec_dev *dev, uint32_t cmd,
 	int status;
 	int ret;
 	uint8_t subcmd = 0xff;
+	uint32_t regs[2];
 
 	__memcpy_to_gas(dev, &mrpc->input_data, payload, payload_len);
 
@@ -140,12 +142,18 @@ int gasop_cmd(struct switchtec_dev *dev, uint32_t cmd,
 	else
 		__gas_write32(dev, cmd, &mrpc->cmd);
 
+	/*
+	 * Poll status and return value with one read (they are adjacent
+	 * registers), and check before sleeping: most commands are already
+	 * done on the first poll.
+	 */
 	while (1) {
-		usleep(5000);
-
-		status = __gas_read32(dev, &mrpc->status);
+		__memcpy_from_gas(dev, regs, &mrpc->status, sizeof(regs));
+		status = le32toh(regs[0]);
 		if (status != SWITCHTEC_MRPC_STATUS_INPROGRESS)
 			break;
+
+		usleep(5000);
 	}
 
 	if (status == SWITCHTEC_MRPC_STATUS_INTERRUPTED) {
@@ -163,7 +171,10 @@ int gasop_cmd(struct switchtec_dev *dev, uint32_t cmd,
 		return -errno;
 	}
 
-	ret = __gas_read32(dev, &mrpc->ret_value);
+	ret = le32toh(regs[1]);
+	/* Confirm a non-zero return value read together with the status */
+	if (ret)
+		ret = __gas_read32(dev, &mrpc->ret_value);
 	if (ret)
 		errno = ret;
 

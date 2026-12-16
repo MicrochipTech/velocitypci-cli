@@ -1584,11 +1584,13 @@ static void print_fw_part_line(const char *tag,
 	if (!inf)
 		return;
 
-	printf("  %-3s%lx   Version: %-12s\tCRC: %08lx\t%4s%11s%s\n",
+	printf("  %-3s%lx   Version: %-12s\tCRC: %08lx\t%4s%11s%s",
 	       tag, (inf->part_id % 2), inf->version, inf->image_crc,
 	       inf->read_only ? "(RO)" : "",
 	       inf->running ? "  (Running)" : "",
 	       inf->valid ? "" : "  (Invalid)");
+	/* Debug: partition address and length as reported by MRPC 0x2B */
+	printf("\tAddr: 0x%zx\tLen: 0x%zx\n", inf->part_addr, inf->part_len);
 }
 
 static int print_fw_part_info(struct switchtec_dev *dev)
