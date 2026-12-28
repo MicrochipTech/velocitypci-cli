@@ -12,7 +12,7 @@ Currently the following features are supported:
 
 * Show status for each port on all partitions
 * Measure bandwidth and latency for each port
-* Display and wait on event occurrances
+* Display and wait on event occurrences
 * Setup and show event counters for various types of events
 * Dump firmware logs
 * Send a hard reset command to the switch

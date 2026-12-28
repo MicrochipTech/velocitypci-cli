@@ -16,7 +16,7 @@ given below.
 
 It's important to note that, on Linux, the driver does not provide direct access
 to the GAS registers and this accesses is obtained when necessary through the
-PCI resource file in SYSFS. Because of this, GAS accesss requires full root
+PCI resource file in SYSFS. Because of this, GAS access requires full root
 privileges where as all normal operations only requires permissions access
 to the device file. This is a good thing seeing direct GAS access has many
 security implications and can be dangerous for applications to directly

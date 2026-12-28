@@ -50,7 +50,7 @@
  * switchtec_list() may be used to list all the devices in the system. The
  * devices may then be opened using switchtec_open(). There are a number of
  * other functions to open devices by more specific information but
- * switchtec_open() is prefered and covers all cases.
+ * switchtec_open() is preferred and covers all cases.
  *
  * MRPC commands may be submitted to an open switch handle with switchtec_cmd() and
  * port status information may be retrieved with switchtec_status().
@@ -338,7 +338,7 @@ found:
  * @param[in] dev Switchtec device handle
  * @return The device id of the device
  *
- * This is only valid if the device was opend with switchtec_open().
+ * This is only valid if the device was opened with switchtec_open().
  */
 _PURE int switchtec_device_id(struct switchtec_dev *dev)
 {
@@ -350,7 +350,7 @@ _PURE int switchtec_device_id(struct switchtec_dev *dev)
  * @param[in] dev Switchtec device handle
  * @return The generation of the device
  *
- * This is only valid if the device was opend with switchtec_open().
+ * This is only valid if the device was opened with switchtec_open().
  */
 _PURE enum switchtec_gen switchtec_gen(struct switchtec_dev *dev)
 {
@@ -362,7 +362,7 @@ _PURE enum switchtec_gen switchtec_gen(struct switchtec_dev *dev)
  * @param[in] dev Switchtec device handle
  * @return The variant type of the device
  *
- * This is only valid if the device was opend with switchtec_open().
+ * This is only valid if the device was opened with switchtec_open().
  */
 _PURE enum switchtec_variant switchtec_variant(struct switchtec_dev *dev)
 {
@@ -374,7 +374,7 @@ _PURE enum switchtec_variant switchtec_variant(struct switchtec_dev *dev)
  * @param[in] dev Switchtec device handle
  * @return The boot phase of the device
  *
- * This is only valid if the device was opend with switchtec_open().
+ * This is only valid if the device was opened with switchtec_open().
  */
 _PURE enum switchtec_boot_phase switchtec_boot_phase(struct switchtec_dev *dev)
 {
@@ -386,7 +386,7 @@ _PURE enum switchtec_boot_phase switchtec_boot_phase(struct switchtec_dev *dev)
  * @param[in] dev Switchtec device handle
  * @return The name of the device as a string
  *
- * This is only valid if the device was opend with switchtec_open().
+ * This is only valid if the device was opened with switchtec_open().
  */
 _PURE const char *switchtec_name(struct switchtec_dev *dev)
 {
@@ -394,7 +394,7 @@ _PURE const char *switchtec_name(struct switchtec_dev *dev)
 }
 
 /**
- * @brief Get the partiton number of the device that was opened
+ * @brief Get the partition number of the device that was opened
  * @param[in] dev Switchtec device handle
  * @return The partition number
  */
@@ -603,7 +603,7 @@ void switchtec_status_free(struct switchtec_status *status, int ports)
 int mrpc_error_cmd;
 
 /**
- * @brief Return a message coresponding to the last error
+ * @brief Return a message corresponding to the last error
  *
  * This can be called after another switchtec function returned an error
  * to find out what caused the problem.

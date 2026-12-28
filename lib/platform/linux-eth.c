@@ -470,7 +470,7 @@ static int map_gas(struct switchtec_dev *dev)
 	 * Ensure that if someone tries to do something stupid,
 	 * like dereference the GAS directly we fail without
 	 * trashing random memory somewhere. We do this by
-	 * allocating an innaccessible range in the virtual
+	 * allocating an inaccessible range in the virtual
 	 * address space and use that as the GAS address which
 	 * will be subtracted by subsequent operations
 	 */

@@ -203,7 +203,7 @@ struct switchtec_status {
 	char *pci_dev;			//!< PCI BDF of the device on the port
 	int vendor_id;			//!< Vendor ID
 	int device_id;			//!< Device ID
-	char *class_devices;		//!< Comma seperated list of classes
+	char *class_devices;		//!< Comma separated list of classes
 	unsigned int acs_ctrl;		//!< ACS Setting of the Port
 };
 

@@ -46,7 +46,7 @@
  *
  * switchtec_event_info() provides an interface to list all possible switch
  * events. switchtec_event_summary() gives a bitmask of events that have
- * occured since they were last cleared. switchtec_event_ctl() can be used
+ * occurred since they were last cleared. switchtec_event_ctl() can be used
  * to clear and event or manage what happens when an event occurs.
  * switchtec_event_wait_for() may be used to block until a specific event
  * occurs.

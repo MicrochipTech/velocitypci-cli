@@ -1076,7 +1076,7 @@ static int log_dump(int argc, char **argv)
 	    cfg.format == LOG_FMT_TXT &&
 	    cfg.log_def_file == NULL) {
 		fprintf(stderr, "Cannot generate text format log file in BL1/2 boot phase without\n"
-				"a log defintion file. Please provide log definiton file with '-d',\n"
+				"a log definition file. Please provide log definition file with '-d',\n"
 				"or specify binary log format with '-f BIN' instead\n");
 		return -1;
 	}
@@ -1903,13 +1903,13 @@ static int fw_read(int argc, char **argv)
 		{"inactive", 'i', "", CFG_NONE, &cfg.inactive, no_argument,
 		 "read the inactive partition"},
 		{"data", 'd', "", CFG_NONE, &cfg.data, no_argument,
-		 "read the data/config partiton instead of the main firmware"},
+		 "read the data/config partition instead of the main firmware"},
 		{"config", 'c', "", CFG_NONE, &cfg.data, no_argument,
-		 "read the data/config partiton instead of the main firmware"},
+		 "read the data/config partition instead of the main firmware"},
 		{"bl2", 'b', "", CFG_NONE, &cfg.bl2, no_argument,
-		 "read the BL2 partiton instead of the main firmware"},
+		 "read the BL2 partition instead of the main firmware"},
 		{"key", 'k', "", CFG_NONE, &cfg.key, no_argument,
-		 "read the key manifest partiton instead of the main firmware"},
+		 "read the key manifest partition instead of the main firmware"},
 		{"no-progress", 'p', "", CFG_NONE, &cfg.no_progress_bar, no_argument,
 		"don't print progress to stdout"},
 		{NULL}};
