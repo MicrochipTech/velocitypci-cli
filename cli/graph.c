@@ -413,7 +413,7 @@ int eye_plot_graph(int *data, bool plot_6p_points, unsigned int w2h_score)
     }
 
     //Adjusting the eye points to plot from 0 to 42 for x-axis and 0 t0 100 for Y-axis
-    //as ncurses library did not support negative ploting
+    //as ncurses library did not support negative plotting
     data[0] = data[0] + X_LAYOUT_SHIFT;
     data[1] = data[1] + X_LAYOUT_SHIFT;
     data[2] = data[2] + Y_LAYOUT_SHIFT;

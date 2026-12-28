@@ -413,7 +413,7 @@ int switchtec_diag_loopback_set(struct switchtec_dev *dev, int port_id,
  *			     indicating which loopback modes are enabled
  * @param[out] ltssm_speed   LTSSM loopback max speed
  *
- * @return 0 on succes, error code on failure
+ * @return 0 on success, error code on failure
  *
  * @note RX->TX loopback type is not supported by PCI100X
  */
@@ -652,7 +652,7 @@ int switchtec_diag_rcvr_obj(struct switchtec_dev *dev, int port_id,
  * @brief Get the port equalization TX coefficients
  * @param[in]  dev	Switchtec device handle
  * @param[in]  port_id	Physical port ID
- * @param[in]  end      Get coefficents for the Local or the Far End
+ * @param[in]  end      Get coefficients for the Local or the Far End
  * @param[out] res      Resulting port equalization coefficients
  *
  * @return 0 on success, error code on failure
@@ -774,7 +774,7 @@ int switchtec_diag_port_eq_tx_table(struct switchtec_dev *dev, int port_id,
  * @param[in]  dev	Switchtec device handle
  * @param[in]  port_id	Physical port ID
  * @param[in]  lane_id	Physical port ID
- * @param[in]  end      Get coefficents for the Local or the Far End
+ * @param[in]  end      Get coefficients for the Local or the Far End
  * @param[out] res      Resulting FS/LF values
  *
  * @return 0 on success, error code on failure

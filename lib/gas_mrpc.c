@@ -124,7 +124,7 @@ int gas_mrpc_memcpy_from_gas(struct switchtec_dev *dev, void *dest,
 /**
  * @brief Call write() with data from the GAS using an MRPC command
  * @param[in] dev	Switchtec device handle
- * @param[in] fd	Destination buffer
+ * @param[in] fd	Destination file descriptor
  * @param[in] src	Source gas address
  * @param[in] n		Number of bytes to transfer
  */

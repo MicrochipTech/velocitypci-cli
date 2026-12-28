@@ -45,7 +45,7 @@
  *
  * Note: these functions should _only_ be used in client code between
  * calls of switchtec_gas_map() and switchtec_gas_unmap(). This implies
- * the code will require full root priviliges in Linux. The functions may
+ * the code will require full root privileges in Linux. The functions may
  * also be used in platform specific code on platforms that have full
  * access to the GAS.
  * @{

@@ -644,7 +644,7 @@ static int fw_transfer(int argc, char **argv)
 	const char *desc = CMD_DESC_FW_TRANSFER "\n\n"
 			   "This command only supports transferring a firmware "
 			   "image when the device is in the BL1 boot phase. Use "
-			   "'fw-execute' after this command to excute the "
+			   "'fw-execute' after this command to execute the "
 			   "transferred image. Note that the image is stored "
 			   "in device RAM and is lost after device reboot.\n\n"
 			   "To update an image in the BL2 or MAIN boot phase, use "
@@ -2348,7 +2348,7 @@ static int sjtag_unlock(int argc, char **argv)
 			.value_addr=&cfg.sjtag_debug_token,
 			.argument_type=required_argument,
 			.help="Optional Argument. If provided the input debug token file will be used for SJTAG Unlocking. If not provided, HSM server will be used for SJTAG Unlocking and the Debug Token (.bin) will be generated\n" \
-				  "Note: When both -i and -o are provided, -i overides -o\n"
+				  "Note: When both -i and -o are provided, -i overrides -o\n"
 		},
 		{
 			"debug_token_output_file", 'o',
@@ -2389,7 +2389,7 @@ static int sjtag_unlock(int argc, char **argv)
         ret = switchtec_sjtag_status_get(cfg.dev, &status);
         if (ret)
 		{
-			switchtec_perror("Failed to retrive the SJTAG Status from the device");
+			switchtec_perror("Failed to retrieve the SJTAG Status from the device");
 			ret = -1;
 			break;
 		}
@@ -2486,7 +2486,7 @@ static int sjtag_unlock(int argc, char **argv)
                 ret = switchtec_sjtag_get_uuid_idcode(cfg.dev, uuid.uuid, sjtag_unlock.idcode);
                 if (ret)
 				{
-					switchtec_perror("Failed to retrive the UUID/IDCODE from the device");
+					switchtec_perror("Failed to retrieve the UUID/IDCODE from the device");
                     ret = -1;
 					if (cfg.out_fd >= 0)
 					{
@@ -2498,7 +2498,7 @@ static int sjtag_unlock(int argc, char **argv)
                 ret = switchtec_sn_ver_get(cfg.dev, &sn_info);
 				if (ret)
 				{
-					switchtec_perror("Failed to retrive the SUV from the device");
+					switchtec_perror("Failed to retrieve the SUV from the device");
 					ret = -1;
 					if (cfg.out_fd >= 0)
 					{
@@ -2550,7 +2550,7 @@ static int sjtag_unlock(int argc, char **argv)
             ret = switchtec_sjtag_get_nonce(cfg.dev, &nonce);
             if (ret)
 			{
-				switchtec_perror("Failed to retrive the Nonce from the device");
+				switchtec_perror("Failed to retrieve the Nonce from the device");
 				ret = -1;
 				break;
 			}
